@@ -1,7 +1,11 @@
 """WEBSHOT update graphic. Usage:
   python3 make_graphic.py GAME_HTML content.json OUT.png [scene]
 GAME_HTML is the current game page (index.html of the Web Shot artifact). Needs Python Playwright with Chromium.
-The scene is random when left out. The version number is read from the game."""
+The scene is random when left out. The version number is read from the game.
+The picture is always 1080x2340, one full Samsung S26 screen. Text grows or shrinks to fill it; if there is
+too much even at the smallest readable size, the script stops and asks for shorter content."""
+W,H=1080,2340
+MAX_BYTES=8_000_000  # Discord allows 10 MB per file; even an uncompressed 1080x2340 picture is about 7.6 MB
 import sys,json,re,random,base64,os
 from html import escape
 from playwright.sync_api import sync_playwright
@@ -31,22 +35,40 @@ def main():
         b=launch(p); g=b.new_page(viewport={'width':390,'height':844})
         g.route('**/fonts.g*/**',lambda r:r.abort()); g.goto('file://'+os.path.abspath(game)); g.wait_for_timeout(1500)
         A=g.evaluate(JS,names); body=''
+        web=g.evaluate("()=>{const e=document.querySelector('button.play .wc');return e?new XMLSerializer().serializeToString(e):''}")  # the PLAY button's corner web
         for s in data['sections']:
             body+=f'<section style="--c:{s["color"]}"><h2>{escape(s["title"])}</h2>'+''.join(f'<p>{escape(i)}</p>' for i in s.get('items',[]) if not MORE.match(i))
             if s.get('hats'): body+='<div class=hats>'+''.join(f'<div class=hat style="--r:{RARITY.get(h["rarity"],"#fff")}"><img src="{A[h["name"]]}"><b>{escape(h["name"])}</b><i>{escape(h["rarity"])}</i><span>{escape(h["how"])}</span></div>' for h in s['hats'])+'</div>'
             body+=''.join(f'<div class=more>{escape(i.strip())}</div>' for i in s.get('items',[]) if MORE.match(i))+'</section>'
         html=f'''<meta charset=utf8><style>@font-face{{font-family:P;src:url(data:font/woff2;base64,{F})}}
-*{{box-sizing:border-box;margin:0}}body{{width:1080px;padding:44px;background:#0d0a26 0 0/100% 100%;image-rendering:pixelated;color:#fff;font:700 31px/1.35 "Liberation Mono",monospace}}
-img{{image-rendering:pixelated}}header{{display:flex;align-items:center;justify-content:space-between;height:auto;padding-top:26px!important;padding-bottom:26px!important;padding:0 26px;background:rgba(16,11,40,.8);border:4px solid #ffe08a;border-radius:18px}}header img{{width:224px}}
-h1{{font:62px/1.35 P;color:#ffe08a;text-shadow:6px 6px 0 #4a2a82}}h1 small{{display:block;font-size:30px;color:#fff;margin-top:12px;text-shadow:4px 4px 0 #4a2a82}}
-.now{{display:block;margin-top:22px;padding-top:18px;border-top:3px dashed #ffe08a88;font-size:34px;line-height:1.4;color:#fff;text-shadow:none}}.now i{{display:block;font-style:normal;font-size:20px;color:#8fff5a;margin-bottom:6px}}
-section{{margin-top:26px;padding:26px 28px;background:rgba(16,11,40,.8);border:4px solid var(--c);border-radius:18px}}h2{{font:28px/1.3 P;color:var(--c);margin-bottom:16px}}
-p{{padding-left:34px;position:relative;margin-top:10px}}p::before{{content:"";position:absolute;left:0;top:13px;width:14px;height:14px;background:var(--c)}}
-.more{{margin-top:16px;text-align:right;font-size:23px;line-height:1.2;color:var(--c);opacity:.8}}
-em{{font-style:normal;color:var(--c)}}.hats{{display:grid;grid-template-columns:1fr 1fr;gap:18px}}.hat{{display:grid;grid-template-columns:150px 1fr;column-gap:14px;align-content:center;border:3px solid var(--r);border-radius:14px;padding:14px}}
-.hat img{{width:150px;grid-row:1/4;align-self:center}}.hat b{{font:20px/1.4 P;align-self:end}}.hat i{{font:17px/1.8 P;color:var(--r);font-style:normal}}.hat span{{font-size:25px;line-height:1.2}}</style><header><h1>WEBSHOT<small>What's new</small><span class=now><i>NOW WORKING ON</i>v{V}</span></h1><img src="{A['plain']}"></header>{body}'''
-        q=b.new_page(viewport={'width':1080,'height':800}); q.set_content(html); q.wait_for_timeout(500)
-        h=q.evaluate('document.body.scrollHeight'); u=g.evaluate(BG,[scene,180,round(h/6)])
+*{{box-sizing:border-box;margin:0}}:root{{--z:1px}}main{{--u:var(--z)}}
+body{{width:{W}px;height:{H}px;overflow:hidden;position:relative;background:#0d0a26 0 0/100% 100%;image-rendering:pixelated;color:#fff;font:700 30px/1.28 "Liberation Mono",monospace}}
+img{{image-rendering:pixelated}}
+#frame{{position:absolute;inset:16px;border:6px solid #8fa8ff;border-radius:42px;overflow:hidden;box-shadow:inset 0 0 54px #8fa8ff2e;background:#10183859}}
+#glow{{position:absolute;inset:16px;border-radius:42px;box-shadow:0 0 42px #8fa8ffa8}}
+#frame svg{{position:absolute;top:0;left:0;width:90px;height:90px;fill:none;stroke:#8fa8ff;stroke-width:1.3}}#frame svg.r{{left:auto;right:0;transform:scaleX(-1)}}
+main{{position:absolute;inset:22px;padding:24px 24px 26px;display:flex;flex-direction:column;justify-content:center;gap:var(--g,14px)}}
+header{{--u:min(var(--z),1.3px);display:flex;align-items:center;justify-content:space-between;padding:0 58px 0 74px}}header img{{width:calc(190*var(--u));margin:calc(-6*var(--u)) 0}}
+h1{{font:calc(58*var(--u))/1.2 P;color:#ffe08a;text-shadow:6px 6px 0 #4a2a82}}h1 small{{display:block;font-size:calc(24*var(--u));color:#fff;margin-top:calc(8*var(--u));text-shadow:3px 3px 0 #4a2a82}}h1 i{{font-style:normal;color:#8fff5a}}
+section{{padding:calc(14*var(--u)) calc(22*var(--u)) calc(16*var(--u));background:#101838e0;border:3px solid var(--c);border-radius:42px;box-shadow:0 0 16px color-mix(in srgb,var(--c) 35%,transparent)}}
+h2{{font:calc(24*var(--u))/1.3 P;color:var(--c);margin-bottom:calc(8*var(--u))}}
+section{{font-size:calc(30*var(--u))}}
+p{{text-wrap:pretty;padding-left:calc(28*var(--u));position:relative;margin-top:calc(6*var(--u))}}p::before{{content:"";position:absolute;left:0;top:calc(13*var(--u));width:calc(12*var(--u));height:calc(12*var(--u));background:var(--c)}}
+.hats{{display:grid;grid-template-columns:1fr 1fr;gap:calc(12*var(--u))}}.hat{{display:grid;grid-template-columns:calc(112*var(--u)) 1fr;column-gap:calc(12*var(--u));align-content:center;border:3px solid var(--r);border-radius:30px;padding:calc(8*var(--u)) calc(12*var(--u))}}
+.hat img{{width:100%;grid-row:1/4;align-self:center}}.hat b{{font:calc(17*var(--u))/1.35 P;align-self:end}}.hat i{{font:calc(14*var(--u))/1.7 P;color:var(--r);font-style:normal}}.hat span{{font-size:calc(23*var(--u));line-height:1.15}}
+.more{{text-align:right;font-size:calc(23*var(--u));line-height:1.2;color:var(--c);opacity:.85;margin-top:calc(6*var(--u))}}
+</style><div id=glow></div><div id=frame>{web}{web.replace('class="wc','class="r wc')}</div><main><header><h1>WEBSHOT<small>What's new <i>v{V}</i></small></h1><img src="{A['plain']}"></header>{body}</main>'''
+        q=b.new_page(viewport={'width':W,'height':H}); q.set_content(html); q.wait_for_timeout(500)
+        # the biggest text with every bullet on one line; if that would be too small, the biggest that fits at all
+        u=q.evaluate('''()=>{const m=document.querySelector('main'),k=[...m.children],s=getComputedStyle(m),room=m.clientHeight-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom),n=k.length-1;
+const tall=()=>k.reduce((a,e)=>a+e.offsetHeight,0),set=z=>document.documentElement.style.setProperty('--z',z+'px');
+const fits=()=>tall()+14*n<=room&&[...m.querySelectorAll('header,section,.hat')].every(e=>e.scrollWidth<=e.clientWidth+1);
+const one=()=>[...m.querySelectorAll('p')].every(e=>e.offsetHeight<1.6*parseFloat(getComputedStyle(e).fontSize));
+for(const [lo,ok] of [[1.08,()=>fits()&&one()],[.9,fits]])for(let z=1.6;z>=lo;z-=.01){set(z);if(ok()){m.style.setProperty('--g',Math.min(48,(room-tall())/n)+'px');return z}}return 0}''')
+        if not u: b.close(); sys.exit('Too much to fit one phone screen: shorten bullets or hide more behind "+N more".')
+        print('text size',round(30*u)); u=g.evaluate(BG,[scene,W//6,H//6])
         q.evaluate("u=>document.body.style.backgroundImage=`url(${u})`",u); q.wait_for_timeout(300)
-        q.screenshot(path=out,full_page=True); b.close(); print(out,scene,'v'+V)
+        q.screenshot(path=out); b.close(); size=os.path.getsize(out)
+        if size>MAX_BYTES: os.remove(out); sys.exit(f'Picture is {size} bytes, over the {MAX_BYTES} limit for Discord.')
+        print('file size',size,'bytes'); print(out,scene,'v'+V)
 main()
