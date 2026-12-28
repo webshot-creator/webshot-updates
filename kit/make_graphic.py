@@ -14,12 +14,19 @@ const sp=(i,hat)=>g=>{const z=SPIDERS[i];g.drawImage(spArt(z,0),0,14);if(hat){co
 mk('plain',sp(0));for(const n of names)mk(n,g=>{g.translate(-9,-16);sp(0,n)(g)},46,48);mk('gold',g=>g.drawImage(bugArt[3],0,0),bugArt[3].width,bugArt[3].height);return o}"""
 BG="""([id,w,h])=>{const k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d');g.imageSmoothingEnabled=false;if(godBg(id)){const c=document.createElement('canvas');GBG.draw(id,{w,h,c},2,{lvl:0,stage:0,boss:0,a:1,party:-1});const z=Math.max(w/c.width,h/c.height,1);g.drawImage(c,(w-c.width*z)/2,0,c.width*z,c.height*z)}else{const a=document.createElement('canvas'),b=document.createElement('canvas');paintScene(id,a,b,w,h);g.drawImage(a,0,0);if(THEME[id].stars)for(let i=0;i<60;i++){g.fillStyle=i%3?'#7f93c4':'#fff';g.fillRect(i*97%w,i*61%Math.max(1,h*THEME[id].stars|0),1,1)}if(id==='aurora'){const was=[p,LW,LH];p=g;LW=w;LH=h;paintAurora(2);[p,LW,LH]=was}g.drawImage(b,0,0)}return k.toDataURL()}"""
 
+def launch(p):
+    try: return p.chromium.launch()
+    except Exception:
+        for x in ('/opt/pw-browsers/chromium','/usr/bin/google-chrome','/usr/bin/chromium'):
+            if os.path.isfile(x): return p.chromium.launch(executable_path=x,args=['--no-sandbox'])
+        raise
+
 def main():
     game,content,out=sys.argv[1:4]; scene=sys.argv[4] if len(sys.argv)>4 else random.choice(SCENES)
     data=json.load(open(content,encoding='utf8')); V=re.search(r"VERSION='([\d.]+)'",open(game,encoding='utf8').read()).group(1)
     names=[h['name'] for s in data['sections'] for h in s.get('hats',[])]
     with sync_playwright() as p:
-        b=p.chromium.launch(); g=b.new_page(viewport={'width':390,'height':844})
+        b=launch(p); g=b.new_page(viewport={'width':390,'height':844})
         g.route('**/fonts.g*/**',lambda r:r.abort()); g.goto('file://'+os.path.abspath(game)); g.wait_for_timeout(1500)
         A=g.evaluate(JS,names); body=''
         for s in data['sections']:
