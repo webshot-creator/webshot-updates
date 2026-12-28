@@ -1,0 +1,34 @@
+{
+ "sections": [
+  {
+   "title": "ENDLESS RAMPAGE",
+   "color": "#ff6b7a",
+   "items": [
+    "Powers up as you catch: 8 bigger blast, 14 double hits, 20 screen slam"
+   ]
+  },
+  {
+   "title": "NEW HATS",
+   "color": "#ffd35c",
+   "hats": [
+    {
+     "name": "Bandit",
+     "rarity": "Epic",
+     "how": "Catch the Thief fly 5 times with one spider"
+    },
+    {
+     "name": "Cowboy hat",
+     "rarity": "Common",
+     "how": "Catch 8 bugs in one circle, net or leap"
+    }
+   ]
+  },
+  {
+   "title": "FIXED",
+   "color": "#ff9a3d",
+   "items": [
+    "Wardrobe colors now match rarity"
+   ]
+  }
+ ]
+}
