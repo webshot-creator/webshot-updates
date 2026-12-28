@@ -1,0 +1,14 @@
+{
+  "tagline": "Web falling bugs. Fuse powers. Survive the waves.",
+  "shot": "thunderweb",
+  "badge": "NEW LIGHTNING STORM",
+  "title": "THUNDERWEB",
+  "sub": "8 wire catches call down the storm",
+  "cards": [
+    {"color": "#ff6b7a", "shot": "rampage", "title": "MASSIVE SCREEN SLAM", "text": "Catch 20 bugs in one Rampage"},
+    {"color": "#ffd35c", "hats": ["Moth wing crown", "Bandit", "Cowboy hat", "Paper bag"], "title": "4 NEW HATS", "text": "Earn them with skill"},
+    {"color": "#6fd0ff", "player": {"name": "Webby", "sp": "weaver", "skin": "galaxy", "hat": "Bandit", "bg": "aurora", "t": "legend", "b": ["moth", "queen", "bones"], "s": [24, 184200, 61, 0, 0, 0, 0, 0, 0, 0, 0]}, "title": "YOUR OWN PLAYER CARD", "text": "Earn titles and badges"}
+  ],
+  "button": "PLAY THE BETA",
+  "foot": "Link in this post. Found a bug you can't catch?\nTell us in Discord!"
+}
