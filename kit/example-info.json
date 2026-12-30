@@ -1,0 +1,11 @@
+{
+ "features": [
+  {"title": "MASTERWEAVES", "text": "6 rare full-art cards hidden in packs", "art": ["card:full.storm", "card:full.blossom", "card:full.void"]},
+  {"title": "SHINY SKINS", "text": "Secret colors you can find in card packs", "art": ["shiny:weaver.galaxy", "shiny:frost.candy"]},
+  {"title": "3 NEW SCENERIES", "text": "Unlock them by playing new story scenes", "art": ["scene:bigtop", "scene:snowglobe", "scene:bloodmoon"]},
+  {"title": "CARD BINDER", "text": "Every skin you own is now a card to collect", "art": ["card:weaver.bee", "card:jumper.gold", "card:frost.ghost"]},
+  {"title": "DEADEYE DUEL", "text": "Hit 3 targets in a row for rainbow beams", "art": ["blessing:dead"]}
+ ],
+ "headsup": "Only one blessing can reach level 2 in each run",
+ "more": 21
+}
