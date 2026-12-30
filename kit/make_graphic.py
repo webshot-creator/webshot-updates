@@ -36,6 +36,8 @@ def main():
         g.route('**/fonts.g*/**',lambda r:r.abort()); g.goto('file://'+os.path.abspath(game)); g.wait_for_timeout(1500)
         A=g.evaluate(JS,names); body=''
         web=g.evaluate("()=>{const e=document.querySelector('button.play .wc');return e?new XMLSerializer().serializeToString(e):''}")  # the PLAY button's corner web
+        try: edge=g.evaluate("id=>MENUTINT[id][0]",scene)  # the game's own accent color for this background
+        except Exception: edge='#8fa8ff'
         for s in data['sections']:
             body+=f'<section style="--c:{s["color"]}"><h2>{escape(s["title"])}</h2>'+''.join(f'<p>{escape(i)}</p>' for i in s.get('items',[]) if not MORE.match(i))
             if s.get('hats'): body+='<div class=hats>'+''.join(f'<div class=hat style="--r:{RARITY.get(h["rarity"],"#fff")}"><img src="{A[h["name"]]}"><b>{escape(h["name"])}</b><i>{escape(h["rarity"])}</i><span>{escape(h["how"])}</span></div>' for h in s['hats'])+'</div>'
@@ -44,9 +46,9 @@ def main():
 *{{box-sizing:border-box;margin:0}}:root{{--z:1px}}main{{--u:var(--z)}}
 body{{width:{W}px;height:{H}px;overflow:hidden;position:relative;background:#0d0a26 0 0/100% 100%;image-rendering:pixelated;color:#fff;font:700 30px/1.28 "Liberation Mono",monospace}}
 img{{image-rendering:pixelated}}
-#frame{{position:absolute;inset:16px;border:6px solid #8fa8ff;border-radius:42px;overflow:hidden;box-shadow:inset 0 0 54px #8fa8ff2e;background:#10183859}}
-#glow{{position:absolute;inset:16px;border-radius:42px;box-shadow:0 0 42px #8fa8ffa8}}
-#frame svg{{position:absolute;top:0;left:0;width:90px;height:90px;fill:none;stroke:#8fa8ff;stroke-width:1.3}}#frame svg.r{{left:auto;right:0;transform:scaleX(-1)}}
+#frame{{position:absolute;inset:16px;border:6px solid {edge};border-radius:42px;overflow:hidden;box-shadow:inset 0 0 54px {edge}2e;background:#10183859}}
+#glow{{position:absolute;inset:16px;border-radius:42px;box-shadow:0 0 42px {edge}a8}}
+#frame svg{{position:absolute;top:0;left:0;width:90px;height:90px;fill:none;stroke:{edge};stroke-width:1.3}}#frame svg.r{{left:auto;right:0;transform:scaleX(-1)}}
 main{{position:absolute;inset:22px;padding:24px 24px 26px;display:flex;flex-direction:column;justify-content:center;gap:var(--g,14px)}}
 header{{--u:min(var(--z),1.3px);display:flex;align-items:center;justify-content:space-between;padding:0 58px 0 74px}}header img{{width:calc(190*var(--u));margin:calc(-6*var(--u)) 0}}
 h1{{font:calc(58*var(--u))/1.2 P;color:#ffe08a;text-shadow:6px 6px 0 #4a2a82}}h1 small{{display:block;font-size:calc(24*var(--u));color:#fff;margin-top:calc(8*var(--u));text-shadow:3px 3px 0 #4a2a82}}h1 i{{font-style:normal;color:#8fff5a}}

@@ -8,6 +8,8 @@ Info and Hype are 1080x2340, one full Samsung S26 screen. Hype Instagram is 1080
 | **Hype** | Big updates and the beta | `make_hype.py` | `example-hype.json` | `hype-example.png` |
 | **Hype Instagram** | Instagram feed posts | `make_hype.py` with `instagram` at the end | the `instagram` part of `example-hype.json` | `hype-instagram-example.png` |
 
+Info's outside border and corner webs take the game's own accent color for whichever background is picked.
+
 Hype notes:
 - The picture can't be tapped, so put the real link in the Discord message, or in the bio on Instagram.
 - The player card in the example uses a made-up name and scores.
