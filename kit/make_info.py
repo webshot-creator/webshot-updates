@@ -21,7 +21,7 @@ if(k==='skin'||k==='shiny'){const[z,id]=v.split('.');skinOk(id);if(k==='shiny'&&
 if(k==='hat'){const j=HATS.findIndex(h=>h.n===v),z=SPIDERS[0];if(j<0)no();return mk(64,74,g=>{g.drawImage(spArt(z,0,'classic'),0,14);drawHat(g,HATS[j],32,14+Math.min(...z.eyes.map(e=>e[1])),1,j)})}
 if(k==='bug'){if(!(+v>=0&&+v<=12))no();return cut(bugPic(+v))}
 if(k==='card'){const[z,id]=v.split('.');if(z==='full'?id!=='velvet'&&!MW.some(m=>m[0]===id):!(z==='all'||Z(z))||!skinOk(id))no();await PACKART.warm();const f=bnFace({z,id});return[f.k.toDataURL(),f.k.width,f.k.height]}
-if(k==='power'){if(!ICON[v])no();const[b,c]=ICON[v];return mk(8,8,g=>{g.fillStyle=c;for(let y=0;y<8;y++){const r=parseInt(b.slice(y*2,y*2+2),16);for(let x=0;x<8;x++)if(r>>(7-x)&1)g.fillRect(x,y,1,1)}})}
+if(k==='power'){if(!ICON[v])no();return svg(icon(v))}
 if(k==='fusion'||k==='enlightened'){if(!FLOGO[v])no();return svg(fuseIcon(v,k==='enlightened'))}
 if(k==='blessing'){if(!BL.ART[v])no();return svg(BL.svg(v))}
 no()}"""
