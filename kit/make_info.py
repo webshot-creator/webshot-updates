@@ -1,8 +1,11 @@
 """WEBSHOT "Info" picture for routine updates: a few big changes, each with its own art from the game. Usage:
   python3 make_info.py GAME_HTML content.json OUT.png [scene]
-content.json (see example-info.json): "features" (2 to 5, biggest first; the first gets the wide spot), each with
-"title", "text" and "art" (1 to 5 pictures); "headsup" (optional: anything that got harder, weaker or pricier) and
-"more" (how many other changes there are, shown as "+N more" in the corner).
+content.json (see example-info.json), sorted into categories:
+  "features": 1 to 5 big changes, biggest first (the first gets the wide spot), each with "title", "text", "art" (1 to 5
+    pictures) and "tag", the category on its label: NEW, CHANGED or FIXED (NEW if left out)
+  "buffs" and "nerfs": what got easier, stronger or cheaper, and what got harder, weaker or pricier. Up to 7 lines each,
+    9 together, each {"text", "art"} with one small picture (art can be left out). Use at most 3 features with long lists.
+  "more": how many other changes there are, shown as "+N more" in the corner
 Art names: skin:SPIDER.SKIN  shiny:SPIDER.SKIN  spider:SPIDER  hat:NAME  scene:ID  card:SPIDER.SKIN  card:full.SKIN (Masterweave)
   power:KEY  fusion:KEY  enlightened:KEY  blessing:mirror|rainbow|bull|dead  bug:NUMBER (0 green, 1 blue, 2 red, 3 gold, 4 steel,
   5 wasp, 6 Giant moth, 7 slick, 8 egg sac, 9 Queen Wasp, 10 Bone Centipede, 11 Enlightened Moth, 12 Thief fly)
@@ -29,7 +32,10 @@ no()}"""
 def main():
     game,content,out=sys.argv[1:4]; scene=sys.argv[4] if len(sys.argv)>4 else random.choice(SCENES)
     D=json.load(open(content,encoding='utf8')); F_=D['features']; V=re.search(r"VERSION='([\d.]+)'",open(game,encoding='utf8').read()).group(1)
-    if not 2<=len(F_)<=5: sys.exit('Use 2 to 5 features.')
+    L_=[(n,c,D.get(k) or []) for k,n,c in(('buffs','BUFFS','#7dff8a'),('nerfs','NERFS','#ff6b7a'))]
+    if not 1<=len(F_)<=5: sys.exit('Use 1 to 5 features.')
+    if any(len(x)>7 for _,_,x in L_) or sum(len(x) for _,_,x in L_)>9: sys.exit('Too many buffs or nerfs: 7 each, 9 together. Combine some.')
+    if any(f.get('tag','NEW') not in('NEW','CHANGED','FIXED') for f in F_): sys.exit('A tag must be NEW, CHANGED or FIXED.')
     with sync_playwright() as p:
         b=launch(p); g=b.new_page(viewport={'width':390,'height':844})
         g.route('**/fonts.g*/**',lambda r:r.abort()); g.goto('file://'+os.path.abspath(game)); g.wait_for_timeout(1500)
@@ -47,9 +53,15 @@ def main():
                     art+=f'<div class=sc style="background-image:url({g.evaluate(BG,[a[6:],150,260])})"></div>'
                 else:
                     u,x,y=g.evaluate(PIC,a); art+=f'<div class="i {a.split(":")[0]}"><img src="{u}" data-r="{x/y}"></div>'
-            body+=f'<section class="{"w" if w else ""}" style="--c:{c}"><div class="art n{len(f["art"][:5])}">{art}</div><h2>{escape(f["title"])}</h2><p>{escape(f["text"])}</p></section>'
+            body+=f'<section class="{"w" if w else ""}" style="--c:{c}"><b class=tag>{f.get("tag","NEW")}</b><div class="art n{len(f["art"][:5])}">{art}</div><h2>{escape(f["title"])}</h2><p>{escape(f["text"])}</p></section>'
         rows=sum(1 for w in wide if w)+sum(1 for w in wide if not w)/2
-        ups=f'<div class=up><b>HEADS UP</b><span>{escape(D["headsup"])}</span></div>' if D.get('headsup') else ''
+        ups=''
+        for n,c,x in L_:
+            li=''
+            for e in x:
+                u=g.evaluate(PIC,e['art'])[0] if e.get('art') else ''
+                li+=f'<li>{f"""<img src="{u}">""" if u else "<u></u>"}<span>{escape(e["text"])}</span></li>'
+            if li: ups+=f'<div class=up style="--c:{c}"><b>{n}</b><ul>{li}</ul></div>'
         more=f'<div class=more>+{int(D["more"])} more</div>' if D.get('more') else ''
         html=f'''<meta charset=utf8><style>@font-face{{font-family:P;src:url(data:font/woff2;base64,{F})}}
 *{{box-sizing:border-box;margin:0}}body{{width:{W}px;height:{H}px;overflow:hidden;position:relative;background:#0d0a26 0 0/100% 100%;image-rendering:pixelated;color:#fff;font:700 34px/1.24 "Liberation Mono",monospace;text-align:center}}
@@ -59,11 +71,13 @@ main{{position:absolute;inset:22px;padding:44px 26px 30px;display:flex;flex-dire
 header img{{width:640px;image-rendering:pixelated;filter:drop-shadow(7px 7px 0 #0009)}}header div{{font:30px/1 P;margin-top:14px;text-shadow:4px 4px 0 #000}}header i{{font-style:normal;color:{edge}}}
 .grid{{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.3fr{" 1fr"*(math.ceil(rows)-1)};gap:22px}}
 section{{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:{panel}e6;border:4px solid var(--c);border-radius:42px;box-shadow:0 0 20px color-mix(in srgb,var(--c) 40%,transparent);padding-bottom:22px}}.w{{grid-column:1/3}}
-.art{{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:20px 18px 6px;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 30%,transparent),transparent)}}
+.art{{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:56px 18px 6px;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 30%,transparent),transparent)}}
 .i{{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:center;justify-content:center}}.i img{{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 0 #0008)}}
-.i.power,.i.fusion,.i.enlightened,.i.blessing{{max-width:270px}}.sc{{flex:1;height:100%;border-radius:22px;border:3px solid #fff9;background-size:cover;background-position:50% 60%;image-rendering:pixelated}}.art:has(.sc){{gap:10px;padding:20px 18px 10px}}
+.i.power,.i.fusion,.i.enlightened,.i.blessing{{max-width:270px}}.sc{{flex:1;height:100%;border-radius:22px;border:3px solid #fff9;background-size:cover;background-position:50% 60%;image-rendering:pixelated}}.art:has(.sc){{gap:10px;padding:56px 18px 10px}}
 h2{{font:30px/1.25 P;color:var(--c);padding:10px 14px 0;text-shadow:3px 3px 0 #000;text-wrap:balance}}.w h2{{font-size:42px}}p{{padding:8px 20px 0;text-wrap:balance}}.w p{{font-size:38px}}
-.up{{display:flex;align-items:center;gap:22px;text-align:left;background:#1a0710e6;border:3px solid #ff6b7a;border-radius:30px;padding:16px 26px;font-size:32px}}.up b{{font:22px/1.3 P;color:#ff6b7a;white-space:nowrap}}
+.up{{background:{panel}e6;border:4px solid var(--c);border-radius:42px;padding:18px 26px;text-align:left;font-size:31px}}.up b{{display:block;font:30px/1.2 P;color:var(--c);text-shadow:3px 3px 0 #000;padding-bottom:8px}}
+.up ul{{list-style:none;padding:0}}.up li{{display:flex;align-items:center;gap:18px;padding:5px 0}}.up li img,.up li u{{flex:none;width:48px;height:48px;object-fit:contain;image-rendering:pixelated}}.up li u{{width:16px;height:16px;margin:0 16px;background:var(--c)}}.up li span{{flex:1;min-width:0}}
+section{{position:relative}}.tag{{position:absolute;left:0;top:0;z-index:1;font:20px/1 P;color:#0b0820;background:var(--c);padding:14px 20px 12px 24px;border-radius:0 0 22px 0}}
 .more{{align-self:flex-end;font:30px/1 P;color:{edge};text-shadow:4px 4px 0 #000;padding:2px 20px 4px}}
 </style><div id=glow></div><div id=frame>{web}{web.replace('class="wc','class="r wc')}</div><main><header><img src="{logo}"><div>What's new <i>v{V}</i></div></header><div class=grid>{body}</div>{ups}{more}</main>'''
         q=b.new_page(viewport={'width':W,'height':H}); q.set_content(html)
